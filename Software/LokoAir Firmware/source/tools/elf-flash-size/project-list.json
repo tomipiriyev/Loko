@@ -1,0 +1,22 @@
+{
+    "csv_file": "./footprint_history.csv",
+    "json_diff_file": "./build/footprint_diff.json",
+    "elf_files": [
+        {
+            "name": "loko_app",
+            "path": "./build/out/loko_app"
+        },
+        {
+            "name": "loko_e5_app",
+            "path": "./build/out/loko_e5_app"
+        },
+        {
+            "name": "loko_bldr",
+            "path": "./build/out/loko_bldr"
+        },
+        {
+            "name": "loko_e5_bldr",
+            "path": "./build/out/loko_e5_bldr"
+        }
+    ]
+}

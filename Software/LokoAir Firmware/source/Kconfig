@@ -1,0 +1,43 @@
+mainmenu "LoKo project configuration"
+
+choice
+    prompt "BSP name"
+    default LOKO_AIR
+
+    config LOKO_AIR
+        bool "LOKO_AIR"
+    config LOKO_AIR_SEEED_E5
+         bool "LOKO_AIR_SEEED_E5"
+    config LOKO_CPPUTEST
+         bool "LOKO_CPPUTEST"
+endchoice
+
+config FEATURE_WAKE_UP_REQUEST
+    bool "Enable WakeUp request handling"
+    default n
+
+config FEATURE_TIMESTAMP_IN_PACKET
+    bool "Enable Timestamp in Air Packet"
+    default n
+
+config FEATURE_FORCE_AU915_DR3_PROFILE
+    bool "Force AU915 DR3 LoRaWAN profile"
+    default y
+    help
+      Disable ADR and use a fixed DR3 profile when the AU915 region is active.
+
+config FEATURE_RF_TEST
+    bool "RF test firmware for lab measurements"
+    default n
+    help
+      The device boots into an RF test console instead of tracking: no GNSS,
+      no sleep, and the radio transmits only on "rf" commands (packets,
+      continuous modulated or CW). For RF test labs only, never for customers.
+
+
+config BOOTLOADER_BUILD
+    bool "is bootloader project"
+    default n
+
+
+rsource "Core/bsp_stm32wle5/Kconfig"

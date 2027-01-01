@@ -1,0 +1,130 @@
+{
+    "C_Cpp": {
+        "intelliSenseEngine": "default",
+        "default": {
+            "configurationProvider": "ms-vscode.cmake-tools"
+        },
+        "autoAddFileAssociations": false,
+        "codeAnalysis.runAutomatically": true,
+        "codeAnalysis.clangTidy.enabled": true,
+        "codeAnalysis.clangTidy.path": "/usr/bin/clang-tidy",
+        "codeAnalysis.clangTidy.useBuildPath": true,
+        "codeAnalysis.clangTidy.args": [
+            "--config-file=${workspaceFolder}/.clang-tidy"
+        ]
+    },
+    // "clang-format.executable": "/usr/bin/clang-format",
+    "clang-tidy": {
+        "executable": "/usr/bin/clang-tidy",
+        "compilerArgs": [
+            "-DCONFIG_LOKO_AIR=1",
+            "-include ${workspaceFolder}/Core/Inc/build_conf.h"
+        ],
+        "lintOnSave": true
+    },
+    "cmake": {
+        // "parallelJobs": 0,
+        "generator": "Ninja",
+        // "generator": "Unix Makefiles",
+        //"sourceDirectory": "${workspaceFolder}/tests/",
+        "sourceDirectory": "${workspaceFolder}/",
+        "configureOnOpen": true,
+        "clearOutputBeforeBuild": true,
+        "saveBeforeBuild": true,
+        "configureArgs": [
+            // "-DCMAKE_VERBOSE_MAKEFILE:BOOL=ON",
+            "-DTOOLCHAIN_PREFIX=${env:GCC_PATH}",
+            "--fresh"
+        ]
+    },
+    "cmake.debugConfig": {
+        "MIMode": "gdb",
+        "miDebuggerPath": "/usr/bin/gdb",
+        "externalConsole": false,
+        "setupCommands": [
+            {
+                "description": "Disable debuginfod interactive prompt",
+                "text": "set debuginfod enabled off",
+                "ignoreFailures": true
+            },
+            {
+                "description": "Avoid controlling terminal setup in container debug sessions",
+                "text": "set inferior-tty /dev/null",
+                "ignoreFailures": true
+            }
+        ]
+    },
+    "cortex-debug.armToolchainPath": "${env:GCC_PATH}/bin/",
+    "editor": {
+        "formatOnSave": true,
+        "tabCompletion": "off",
+        "tabSize": 4,
+        "renderWhitespace": "all",
+        // "defaultFormatter": "xaver.clang-format"
+    },
+    "files": {
+        "insertFinalNewline": true,
+        "trimTrailingWhitespace": true,
+        "autoSave": "onFocusChange",
+        "associations": {
+            "*.h": "c",
+            "*.c": "c"
+        }
+    },
+    "sonarlint": {
+        "connectedMode.project": {
+            "connectionId": "",
+            "projectKey": ""
+        },
+        "rules": {
+            "c:S1066": { //Merge this "if" statement with the enclosing one.
+                "level": "off"
+            },
+            "c:S134": { //Refactor this code to not nest more than 3 if|for|do|while|switch statements.
+                "level": "off"
+            },
+            "c:S3776": { //Refactor this function to reduce its Cognitive Complexity from 31 to the 25 allowed.
+                "level": "off"
+            },
+            "c:S995": { // Make the type of this parameter a pointer-to-const.
+                "level": "off"
+            },
+            "c:S814": { // Change type of bit field.
+                "level": "off"
+            }
+        }
+    },
+    "search": {
+        "exclude": {
+            "tests": true,
+            "deps/third_party/Catch2": true,
+            "deps/third_party/tinyusb": true
+        }
+    },
+    "git": {
+        "autofetch": true,
+        "rebaseWhenSync": true,
+        "allowForcePush": true,
+        "ignoreRebaseWarning": true,
+    },
+    // I dont know why but seems like SonarLint isn't working when line not last
+    "sonarlint.pathToCompileCommands": "${workspaceFolder}/build/compile_commands.json",
+    "remote.autoForwardPortsFallback": 0,
+    "VsCodeTaskButtons.tasks": [
+        {
+            "label": "Git Clean",
+            "task": "GitClean",
+            "tooltip": "Run git clean",
+        },
+    ],
+    "[python]": {
+        "editor.defaultFormatter": "ms-python.autopep8",
+    },
+    "chat.tools.terminal.autoApprove": {
+        "./build/out/test_runner": true,
+        "/^cd /workspaces/loko-air && python build_tools\\.py --append-footprint && python build_tools\\.py --diff-footprint$/": {
+            "approve": true,
+            "matchCommandLine": true
+        }
+    }
+}

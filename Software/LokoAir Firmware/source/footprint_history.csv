@@ -1,0 +1,4 @@
+Version,loko_app_flash_used,loko_app_heap_size,loko_app_stack_size,loko_e5_app_flash_used,loko_e5_app_heap_size,loko_e5_app_stack_size,loko_bldr_flash_used,loko_bldr_heap_size,loko_bldr_stack_size,loko_e5_bldr_flash_used,loko_e5_bldr_heap_size,loko_e5_bldr_stack_size
+Version None,117028,512,1024,117012,512,1024,22184,512,2048,22192,512,2048
+v2.0.55_d6ce0bf,116828,512,1024,116812,512,1024,22184,512,2048,22192,512,2048
+v2.1.10_cfd96c8,117188,512,1024,123380,512,1024,22184,512,2048,22192,512,2048
