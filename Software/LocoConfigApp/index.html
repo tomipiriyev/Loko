@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=5" name="viewport"/>
+<title>Loko AIR Online Configurator | nolilab</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'" rel="preload"/>
+<noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/></noscript>
+<meta content="Configure Loko AIR in Chrome or Edge: set LoRa frequency, P2P or LoRaWAN mode, wake intervals, and GNSS trace. No installation needed." name="description"/>
+<meta content="index, follow" name="robots"/>
+<link href="https://www.nolilab.com/loko-config-tool/" rel="canonical"/>
+<link href="https://www.nolilab.com/loko-config-tool/" hreflang="en" rel="alternate"/>
+<link href="https://www.nolilab.com/loko-config-tool/" hreflang="x-default" rel="alternate"/>
+
+<meta content="website" property="og:type"/>
+<meta content="Loko AIR Online Configurator | nolilab" property="og:title"/>
+<meta content="Configure Loko AIR in Chrome or Edge: set LoRa frequency, P2P or LoRaWAN mode, wake intervals, and GNSS trace. No installation needed." property="og:description"/>
+<meta content="https://www.nolilab.com/loko-config-tool/" property="og:url"/>
+<meta content="https://www.nolilab.com/images/optimized/loko-gps-tracker-red-transparent.png" property="og:image"/>
+<meta content="nolilab" property="og:site_name"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="Loko AIR Online Configurator | nolilab" name="twitter:title"/>
+<meta content="Configure your Loko AIR GPS tracker directly from Chrome or Edge. No installation needed." name="twitter:description"/>
+<meta content="https://www.nolilab.com/images/optimized/loko-gps-tracker-red-transparent.png" name="twitter:image"/>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Loko AIR Online Configurator",
+  "url": "https://www.nolilab.com/loko-config-tool/",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Chrome, Edge",
+  "description": "Browser-based configurator for Loko AIR GPS tracker LoRa frequency, P2P and LoRaWAN mode, wake-up intervals, and GNSS trace reading.",
+  "publisher": {
+    "@type": "Organization",
+    "name": "nolilab",
+    "url": "https://www.nolilab.com"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+<link href="vendor/leaflet-1.9.4.css" rel="stylesheet"/>
+<link href="styles.css?v=20261108" rel="stylesheet"/>
+<style>
+  /* ── Site design tokens (light theme, matches nolilab site chrome) ── */
+  :root {
+    --bg-primary: #ffffff;
+    --bg-secondary: #f6f8fa;
+    --text-primary: #24292e;
+    --text-secondary: #57606a;
+    --accent: #238636;
+    --accent-hover: #2ea043;
+    --border: #d0d7de;
+    --font-mono: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Mono', monospace;
+    --spacing-xs: 0.5rem;
+    --spacing-sm: 1rem;
+    --spacing-md: 1.5rem;
+    --spacing-lg: 2rem;
+    --spacing-xl: 3rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 0.75rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.1);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.15);
+    --shadow-lg: 0 10px 15px rgba(0,0,0,0.2);
+  }
+
+  /* Override the configurator's body font to match site */
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  /* ── Site header ── */
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 var(--spacing-sm); }
+
+  header {
+    padding: var(--spacing-md) 0;
+    border-bottom: 1px solid rgba(208, 215, 222, 0.7);
+    background: rgba(251, 250, 248, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    position: sticky;
+    top: 0;
+    z-index: 200;
+  }
+
+  .nav-container { display: flex; align-items: center; justify-content: space-between; }
+
+  .logo {
+    font-size: 1.25rem; font-weight: 500; font-family: var(--font-mono);
+    letter-spacing: -0.02em; color: var(--text-primary); text-decoration: none;
+  }
+
+  .nav-links { display: flex; gap: var(--spacing-lg); align-items: center; }
+
+  .nav-link {
+    color: var(--text-secondary); text-decoration: none; font-weight: 500;
+    font-size: 0.875rem; transition: color 0.2s ease;
+  }
+
+  .nav-link:hover { color: var(--text-primary); }
+  .nav-link.active { color: var(--text-primary); font-weight: 600; }
+
+  /* ── Language selector ── */
+  .language-selector { margin-left: var(--spacing-sm); }
+
+  .language-btn {
+    display: flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.75rem;
+    background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    color: var(--text-primary); cursor: pointer; font-size: 0.875rem; font-weight: 500; transition: all 0.2s ease;
+  }
+
+  .language-btn:hover { border-color: var(--accent); }
+  .current-lang { font-weight: 600; color: var(--text-primary); }
+  .language-btn .fa-chevron-down { font-size: 0.75rem; color: var(--text-secondary); transition: transform 0.2s ease; }
+  .language-selector:hover .fa-chevron-down { transform: rotate(180deg); }
+
+  .language-dropdown {
+    position: absolute; top: calc(100% + 0.5rem); right: 0;
+    background: var(--bg-primary); border: 1px solid var(--border);
+    border-radius: var(--radius-md); box-shadow: var(--shadow-lg);
+    min-width: 180px; opacity: 0; visibility: hidden; transform: translateY(-10px);
+    transition: all 0.2s ease; z-index: 1000;
+  }
+
+  .language-selector:hover .language-dropdown { opacity: 1; visibility: visible; transform: translateY(0); }
+
+  .language-option {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.75rem 1rem; color: var(--text-primary); text-decoration: none;
+    transition: background 0.2s ease; border-bottom: 1px solid var(--border);
+  }
+
+  .language-option:last-child { border-bottom: none; }
+  .language-option:hover { background: var(--bg-secondary); }
+  .lang-code { font-weight: 600; font-size: 0.875rem; }
+  .lang-name { font-size: 0.875rem; color: var(--text-secondary); }
+
+  /* ── Mobile menu ── */
+  .mobile-menu-toggle {
+    display: none; flex-direction: column; gap: 4px; background: none;
+    border: none; cursor: pointer; padding: 0.5rem; z-index: 1001; margin-left: auto;
+  }
+
+  .mobile-menu-toggle span { display: block; width: 24px; height: 2px; background: var(--text-primary); transition: all 0.3s ease; }
+  .mobile-menu-toggle.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+  .mobile-menu-toggle.active span:nth-child(2) { opacity: 0; }
+  .mobile-menu-toggle.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -6px); }
+
+  @media (max-width: 768px) {
+    .nav-container { flex-direction: row; justify-content: space-between; align-items: center; }
+    .mobile-menu-toggle { display: flex; }
+
+    .nav-links {
+      position: fixed; top: 0; left: -100%; width: 80%; max-width: 300px; height: 100vh;
+      background: var(--bg-primary); flex-direction: column; gap: 0; padding: 80px 1.5rem 1.5rem;
+      box-shadow: 0 10px 15px rgba(0,0,0,0.2); transition: left 0.3s ease; z-index: 1000;
+      overflow-y: auto; border-right: 1px solid var(--border);
+    }
+
+    .nav-links.active { left: 0; }
+    .nav-link { width: 100%; padding: 1.5rem; border-bottom: 1px solid var(--border); text-align: left; font-size: 1rem; }
+
+    body.menu-open::before {
+      content: ''; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.5); z-index: 999;
+    }
+
+    body.menu-open { overflow: hidden; }
+
+    .language-selector { position: static; }
+    .language-dropdown { position: fixed; top: auto; right: 1rem; left: 1rem; bottom: 1rem; min-width: auto; }
+  }
+
+  /* ── Browser compatibility banner ── */
+  .compat-banner {
+    background: #fffbeb;
+    border-bottom: 1px solid #fde68a;
+    padding: 0.625rem var(--spacing-sm);
+    text-align: center;
+    font-size: 0.85rem;
+    color: #92400e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .compat-banner svg { flex-shrink: 0; }
+  .compat-banner strong { font-weight: 600; }
+
+  .compat-banner.hidden { display: none; }
+
+  /* ── Adjust page-shell top padding since header is sticky ── */
+  .page-shell { padding-top: 40px; }
+
+  /* ── Serial terminal ── */
+  .serial-terminal {
+    margin-top: 12px;
+    border-radius: 8px;
+    background: #13151a;
+    border: 1px solid #22252f;
+    overflow: hidden;
+  }
+
+  .serial-terminal-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 3px 10px;
+    background: #1a1d26;
+    border-bottom: 1px solid #22252f;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: #444b5e;
+    font-family: 'SF Mono', 'Consolas', 'Menlo', monospace;
+  }
+
+  .serial-terminal-bar button {
+    background: none;
+    border: none;
+    color: #333848;
+    font-size: 0.63rem;
+    font-family: inherit;
+    cursor: pointer;
+    padding: 1px 4px;
+    border-radius: 3px;
+    transition: color 0.15s;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
+  .serial-terminal-bar button:hover:not(:disabled) { color: #6a7285; }
+  .serial-terminal-bar button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .serial-terminal-bar-actions { display: flex; align-items: center; gap: 10px; }
+
+  .serial-terminal-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: #333848;
+    cursor: pointer;
+    font-size: 0.63rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
+  .serial-terminal-toggle:hover { color: #6a7285; }
+  .serial-terminal-toggle input { accent-color: #16a34a; width: 11px; height: 11px; margin: 0; cursor: pointer; }
+
+  .serial-terminal-tall .serial-terminal-output { height: 260px; }
+
+  .serial-terminal-input {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px;
+    background: #1a1d26;
+    border-top: 1px solid #22252f;
+  }
+
+  .serial-terminal-prompt {
+    color: #444b5e;
+    font-family: 'SF Mono', 'Consolas', 'Menlo', monospace;
+    font-size: 0.75rem;
+  }
+
+  .serial-terminal-input input {
+    flex: 1;
+    min-width: 0;
+    background: none;
+    border: none;
+    outline: none;
+    color: #c8d0e0;
+    font-family: 'SF Mono', 'Consolas', 'Menlo', monospace;
+    font-size: 0.72rem;
+    padding: 3px 0;
+  }
+
+  .serial-terminal-input input::placeholder { color: #2e3341; }
+  .serial-terminal-input input:disabled { cursor: not-allowed; }
+
+  .serial-terminal-export {
+    flex-shrink: 0;
+    padding: 5px 14px;
+    border: 0;
+    border-radius: 6px;
+    background: #16a34a;
+    color: #fff;
+    font-family: 'SF Mono', 'Consolas', 'Menlo', monospace;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.15s, opacity 0.15s;
+  }
+
+  .serial-terminal-export:hover:not(:disabled) { background: #15803d; }
+  .serial-terminal-export:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .serial-terminal-output {
+    height: 96px;
+    overflow-y: auto;
+    padding: 6px 10px;
+    font-family: 'SF Mono', 'Consolas', 'Menlo', monospace;
+    font-size: 0.7rem;
+    line-height: 1.5;
+    color: #8b95a9;
+    scroll-behavior: smooth;
+  }
+
+  .serial-terminal-output::-webkit-scrollbar { width: 3px; }
+  .serial-terminal-output::-webkit-scrollbar-track { background: transparent; }
+  .serial-terminal-output::-webkit-scrollbar-thumb { background: #22252f; border-radius: 2px; }
+
+  .term-line { display: block; white-space: pre-wrap; word-break: break-all; }
+  .term-cmd   { color: #c8d0e0; }
+  .term-ok    { color: #0aa34b; }
+  .term-err   { color: #e05555; }
+  .term-info  { color: #6b8cba; }
+  .term-muted { color: #2e3341; }
+
+  /* ── Battery estimate ── */
+  .battery-estimate {
+    margin: 5px 0 0;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--green-deep);
+    min-height: 1em;
+  }
+
+  /* ── Compact configurator layout ── */
+  .page-shell { padding: 16px 0 36px; }
+  h1 { font-size: clamp(1.3rem, 2.4vw, 1.7rem) !important; line-height: 1.1; }
+  .eyebrow { font-size: 0.65rem; margin-bottom: 4px; }
+  .hero-copy { font-size: 0.82rem; margin-top: 4px; }
+  .hero { gap: 12px; margin-bottom: 12px; }
+  .hero-mark { width: 36px; height: 36px; border-radius: 12px; }
+  .hero-mark svg { width: 18px; height: 18px; }
+
+  .card { border-radius: 14px; }
+  .status-card { padding: 12px 16px; }
+  .status-icon { width: 34px; height: 34px; border-radius: 10px; }
+  .status-icon svg { width: 17px; height: 17px; }
+  .status-cluster { gap: 10px; }
+  .status-title { font-size: 0.95rem; }
+  .status-hint { font-size: 0.78rem; margin-top: 2px; }
+  .port-info { font-size: 0.72rem; min-height: 24px; padding: 3px 8px; margin-top: 4px; }
+  .primary-button { height: 38px; padding: 0 16px; font-size: 0.85rem; border-radius: 10px; }
+
+  .workspace-card { margin-top: 10px; padding: 14px; }
+  .main-tab-strip { gap: 4px; padding: 4px; border-radius: 12px; }
+  .main-tab { height: 38px; font-size: 0.78rem; border-radius: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 6px; }
+  .main-panel { padding-top: 14px; }
+
+  .mode-card { margin-top: 0; padding: 14px 16px; gap: 10px; }
+  .mode-fields-row { gap: 10px; }
+  .mode-summary { font-size: 0.75rem; padding: 7px 10px; border-radius: 10px; }
+  .mode-header { font-size: 0.8rem; }
+  .mode-options { gap: 4px; padding: 4px; border-radius: 12px; }
+  .mode-option span { padding: 6px 12px; font-size: 0.82rem; border-radius: 9px; }
+  .mesh-note, .mesh-warning { font-size: 0.74rem; padding: 7px 10px; border-radius: 10px; }
+  .mode-switch-group { gap: 6px; }
+  .inline-input-group { gap: 6px; }
+
+  .settings-card { margin-top: 10px; padding: 14px; }
+  .tab-strip { gap: 4px; padding: 4px; border-radius: 12px; }
+  .tab { height: 36px; font-size: 0.82rem; border-radius: 9px; }
+  .panel { padding: 14px 2px 4px; }
+
+  .field + .field,
+  .two-column + .field,
+  .field + .two-column { margin-top: 12px; }
+  .field label, .mode-header { font-size: 0.78rem; }
+  .field-copy { font-size: 0.74rem; margin-top: 6px; }
+  .field-head output { font-size: 0.82rem; }
+
+  select,
+  input[type="text"],
+  input[type="number"] { height: 36px; padding: 0 10px; font-size: 0.85rem; border-radius: 10px; }
+  input[type="range"] { margin-top: 6px; }
+
+  .toggle-track { width: 38px; height: 22px; }
+  .toggle-track::after { width: 16px; height: 16px; top: 3px; left: 3px; }
+  .toggle input:checked + .toggle-track::after { transform: translateX(16px); }
+
+  .p2p-options { margin-top: 12px; gap: 8px; }
+  .p2p-key-block { gap: 6px; padding: 8px 10px; border-radius: 10px; }
+  .two-column { gap: 10px; }
+  .two-column.p2p-ids { gap: 8px; margin-top: 12px; }
+  .p2p-ids input[type="text"] { height: 34px; }
+  .id-format-row { gap: 6px; }
+  .id-format-label { font-size: 0.72rem; }
+
+  .actions { margin-top: 16px; padding-top: 14px; gap: 8px; }
+  .dark-button, .ghost-button { height: 34px; padding: 0 14px; font-size: 0.82rem; border-radius: 10px; }
+  .save-status { font-size: 0.78rem; }
+
+  .gnss-trace-card { padding: 14px; }
+  .gnss-trace-map { height: 520px; }
+  .gnss-trace-toolbar { gap: 6px; }
+  .gnss-trace-progress-wrap { margin-top: 6px; }
+  .gnss-trace-progress { height: 8px; }
+  .gnss-trace-progress-label { font-size: 0.75rem; }
+  .gnss-trace-table { font-size: 0.75rem; }
+  .gnss-trace-selection-summary { font-size: 0.72rem; }
+  .gnss-trace-table thead th { padding: 6px 10px; }
+  .gnss-trace-table tbody td { padding: 5px 10px; }
+  .gnss-trace-table-wrap { min-height: 240px; max-height: 300px; }
+
+  /* ── Firmware Updater panel ── */
+  .fw-updater { display: flex; flex-direction: column; gap: 10px; }
+  .fw-section { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+  .fw-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .fw-label { font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary); flex: 1; }
+  .fw-status-text { font-size: 0.82rem; color: var(--text-secondary); }
+  .fw-status-dot { width: 10px; height: 10px; border-radius: 50%; background: #d1d5db; flex-shrink: 0; display: inline-block; transition: background 0.2s; }
+  .fw-status-dot.success { background: #22c55e; }
+  .fw-status-dot.error { background: #ef4444; }
+  .fw-status-dot.pending { background: #f59e0b; animation: fw-pulse 1s ease-in-out infinite; }
+  @keyframes fw-pulse { 0%,100% { opacity:1 } 50% { opacity:0.35 } }
+  .fw-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .fw-device-info { font-size: 0.75rem; color: var(--text-secondary); margin-top: 6px; min-height: 14px; }
+  .fw-drop-zone { border: 2px dashed var(--border); border-radius: 10px; padding: 18px 12px; text-align: center; cursor: pointer; transition: border-color 0.2s, background 0.2s; }
+  .fw-drop-zone p { margin: 0; font-size: 0.85rem; color: var(--text-secondary); }
+  .fw-drop-zone p + p { font-size: 0.75rem; margin-top: 2px; opacity: 0.7; }
+  .fw-drop-zone:hover, .fw-drop-zone.drag-over { border-color: #22c55e; background: rgba(34,197,94,0.04); }
+  .fw-firmware-info { font-size: 0.75rem; margin-top: 8px; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; }
+  .fw-fi-row { display: flex; gap: 8px; }
+  .fw-fi-label { color: var(--text-secondary); min-width: 52px; flex-shrink: 0; }
+  .fw-fi-checksum { font-family: var(--font-mono); font-size: 0.68rem; word-break: break-all; }
+  .fw-progress-wrap { margin-top: 10px; }
+  .fw-progress-header { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 4px; }
+  .fw-progress-bg { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .fw-progress-bar { height: 100%; width: 0%; background: #22c55e; border-radius: 4px; transition: width 0.2s ease; }
+  .fw-badge { display: flex; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 500; margin-top: 8px; }
+  .fw-badge.badge-success { background: #dcfce7; color: #166534; }
+  .fw-badge.badge-error { background: #fee2e2; color: #991b1b; }
+  .fw-badge svg { width: 15px; height: 15px; stroke-width: 2.5; flex-shrink: 0; }
+  .fw-log-container { background: #13151a; border-radius: 8px; padding: 6px 10px; height: 160px; overflow-y: auto; font-family: var(--font-mono); font-size: 0.7rem; line-height: 1.5; }
+  .fw-log-container::-webkit-scrollbar { width: 3px; }
+  .fw-log-container::-webkit-scrollbar-thumb { background: #22252f; border-radius: 2px; }
+  .log-entry { display: block; white-space: pre-wrap; word-break: break-all; }
+  .log-info { color: #8b95a9; }
+  .log-success { color: #0aa34b; }
+  .log-error { color: #e05555; }
+  .log-warning { color: #f59e0b; }
+  .fw-flash-btn-green { background: #16a34a !important; color: #fff !important; border-color: #16a34a !important; }
+  .fw-flash-btn-green:hover:not(:disabled) { background: #15803d !important; border-color: #15803d !important; }
+  .fw-flash-btn-green:disabled { background: #16a34a !important; border-color: #16a34a !important; opacity: 0.45 !important; }
+  .fw-version-badge { font-size: 0.72rem; font-weight: 500; background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 20px; }
+  .fw-version-badge.is-experimental { background: #fee2e2; color: #991b1b; }
+  .fw-source-options { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+  .fw-experimental-label { color: #dc2626; font-weight: 700; }
+  .fw-experimental-note { color: #dc2626; font-size: 0.85em; }
+</style>
+
+
+
+
+
+</head>
+<body>
+<!-- Browser compatibility notice -->
+<div class="compat-banner" id="compatBanner">
+<svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg>
+<span><strong>Requires Chrome or Edge</strong> — Web Serial API is not supported in Firefox or Safari.</span>
+</div>
+<!-- Configurator app -->
+<main class="page-shell">
+<section class="hero">
+<div aria-hidden="true" class="hero-mark">
+<svg fill="none" viewbox="0 0 24 24">
+<path d="M12 3.75a2.25 2.25 0 0 1 2.22 1.89l.11.67a6.96 6.96 0 0 1 1.39.57l.56-.39a2.25 2.25 0 0 1 2.9.2l.14.13a2.25 2.25 0 0 1 .2 2.9l-.39.56c.24.45.43.92.57 1.4l.67.1a2.25 2.25 0 0 1 1.88 2.23v.19a2.25 2.25 0 0 1-1.88 2.22l-.67.11c-.14.48-.33.95-.57 1.39l.39.56a2.25 2.25 0 0 1-.2 2.9l-.14.14a2.25 2.25 0 0 1-2.9.2l-.56-.39a6.96 6.96 0 0 1-1.4.57l-.1.67A2.25 2.25 0 0 1 12.2 22.5H12a2.25 2.25 0 0 1-2.22-1.89l-.11-.67a6.96 6.96 0 0 1-1.39-.57l-.56.39a2.25 2.25 0 0 1-2.9-.2l-.14-.14a2.25 2.25 0 0 1-.2-2.9l.39-.56a6.96 6.96 0 0 1-.57-1.39l-.67-.11A2.25 2.25 0 0 1 1.75 14v-.19a2.25 2.25 0 0 1 1.89-2.22l.67-.1c.14-.48.33-.95.57-1.4l-.39-.56a2.25 2.25 0 0 1 .2-2.9l.14-.13a2.25 2.25 0 0 1 2.9-.2l.56.39c.44-.24.91-.43 1.39-.57l.11-.67A2.25 2.25 0 0 1 12 3.75Z" stroke="currentColor" stroke-width="1.5"></path>
+<circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.5"></circle>
+</svg>
+</div>
+<div>
+<p class="eyebrow">Loko-AIR Device Setup</p>
+<h1>Loko Configurator</h1>
+<p class="hero-copy">Configure the data transfer mode, as well as the data transmission and collection intervals.</p>
+</div>
+</section>
+<section class="card workspace-card">
+<div aria-label="Main sections" class="main-tab-strip" role="tablist">
+<button aria-selected="true" class="main-tab is-active" data-main-tab="configuration" role="tab" type="button">Configuration</button>
+<button aria-selected="false" class="main-tab" data-main-tab="gnss-trace" role="tab" type="button">GNSS Trace</button>
+<button aria-selected="false" class="main-tab" data-main-tab="firmware-updater" role="tab" type="button">Firmware Update</button>
+</div>
+<div class="main-panel is-active" data-main-panel="configuration">
+<div aria-label="Device" class="device-tab-strip" role="tablist">
+<button aria-selected="true" class="device-tab is-active" data-device-tab="air" role="tab" type="button">Loko Air</button>
+<button aria-selected="false" class="device-tab" data-device-tab="ground" role="tab" type="button">Loko Ground</button>
+</div>
+<div class="device-panel is-active" data-device-panel="air">
+<section class="card status-card">
+<div class="status-meta">
+<div class="status-cluster">
+<span aria-hidden="true" class="status-icon disconnected">
+<svg fill="none" viewbox="0 0 24 24">
+<g class="wire-connected" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7">
+<path d="M3.5 12H9"></path>
+<path d="M9 12C9 9.8 10.8 8 13 8H16"></path>
+<path d="M16 6.5V9.5"></path>
+<path d="M16 14.5V17.5"></path>
+<path d="M16 12H20.5"></path>
+</g>
+<g class="wire-disconnected" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7">
+<path d="M3.5 12H8"></path>
+<path d="M9.8 10.3L11.5 8.6"></path>
+<path d="M9.8 13.7L11.5 15.4"></path>
+<path d="M14.2 10.3L12.5 8.6"></path>
+<path d="M14.2 13.7L12.5 15.4"></path>
+<path d="M16 6.5V9.5"></path>
+<path d="M16 14.5V17.5"></path>
+<path d="M16 12H20.5"></path>
+</g>
+</svg>
+</span>
+<div>
+<div class="status-title disconnected" id="connectionLabel">Disconnected</div>
+<div class="status-hint" id="connectionHint">Browser access to the serial device has not been granted.</div>
+<div class="port-info" id="portInfo">Port: not selected</div>
+</div>
+</div>
+</div>
+<button class="primary-button disconnected" id="connectButton" type="button">
+<span id="connectButtonLabel">Connect</span>
+</button>
+</section>
+<section class="card mode-card">
+<div class="mode-card-content">
+<div class="mode-fields-row">
+<div class="field">
+<label for="wakeUpPeriod">Wake Up Period</label>
+<div class="inline-input-group">
+<input id="wakeUpPeriod" inputmode="numeric" max="43200" min="0" step="any" type="number" value="0"/>
+<select aria-label="Wake Up Period units" id="wakeUpPeriodUnit">
+<option value="1">Seconds</option>
+<option value="60">Minutes</option>
+<option value="3600">Hours</option>
+</select>
+</div>
+<p class="field-copy">Wake up period with selectable units. Maximum value is 12 hours.</p>
+<p class="battery-estimate" id="batteryEstimate"></p>
+</div>
+<div class="field">
+<label for="sendEvery">Send Mult</label>
+<input id="sendEvery" inputmode="numeric" max="200" min="0" step="1" type="number" value="0"/>
+<p class="field-copy">Send data on every N-th wake up cycle. `0` disables periodic send.</p>
+</div>
+<div class="field">
+<label for="saveEvery">Save Mult</label>
+<input id="saveEvery" inputmode="numeric" max="200" min="0" step="1" type="number" value="0"/>
+<p class="field-copy">Save GNSS trace on every N-th wake up cycle. `0` disables trace saving.</p>
+</div>
+</div>
+<p aria-live="polite" class="mode-summary" id="timingSummary"></p>
+<div class="field">
+<label for="gnssMode">GNSS Mode</label>
+<select id="gnssMode">
+<option value="0">Normal</option>
+<option value="1">Fitness</option>
+<option value="2">Aviation</option>
+<option value="3">Balloon</option>
+<option value="4">Stationary</option>
+</select>
+</div>
+<div class="field sleep-window-field">
+<div class="toggle-row">
+<span>Daily Sleep Window</span>
+<label class="toggle" for="sleepWindowEnabled">
+<input aria-label="Enable daily sleep window" id="sleepWindowEnabled" type="checkbox"/>
+<span class="toggle-track"></span>
+</label>
+</div>
+<div class="sleep-window-row">
+<div class="field">
+<label for="sleepStart">Sleep Start (UTC, 24h)</label>
+<input autocomplete="off" disabled="" id="sleepStart" inputmode="numeric" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" placeholder="22:00" spellcheck="false" type="text" value="22:00"/>
+</div>
+<div class="field">
+<label for="sleepEnd">Sleep End (UTC, 24h)</label>
+<input autocomplete="off" disabled="" id="sleepEnd" inputmode="numeric" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" placeholder="07:30" spellcheck="false" type="text" value="07:30"/>
+</div>
+</div>
+<p class="field-copy">The device stops waking up between these times.</p>
+<p aria-live="polite" class="field-copy" id="sleepWindowSummary"></p>
+</div>
+</div>
+<div class="mode-switch-group">
+<div class="mode-header" id="radioModeLabel">Transmit Mode</div>
+<div aria-labelledby="radioModeLabel" class="mode-options" role="radiogroup">
+<label class="mode-option"><input checked="" name="radioMode" type="radio" value="p2p"/><span>P2P</span></label>
+<label class="mode-option"><input name="radioMode" type="radio" value="lorawan"/><span>LoRaWAN</span></label>
+<label class="mode-option" id="meshtasticModeOption"><input name="radioMode" type="radio" value="meshtastic"/><span>Meshtastic</span></label>
+<label class="mode-option" id="onDemandModeOption"><input name="radioMode" type="radio" value="ondemand"/><span>On-Demand</span></label>
+</div>
+</div>
+</section>
+<section class="card settings-card">
+<div aria-label="Configuration sections" class="tab-strip" role="tablist">
+<button aria-selected="true" class="tab is-active" data-tab="p2p" role="tab" type="button">P2P Mode</button>
+<button aria-selected="false" class="tab" data-tab="lorawan" role="tab" type="button">LoRaWAN Mode</button>
+<button aria-selected="false" class="tab" data-tab="meshtastic" role="tab" type="button">Meshtastic Mode</button>
+</div>
+<div class="panel is-active" data-panel="p2p">
+<p class="field-copy" hidden="" id="onDemandNote"><strong>On-Demand:</strong> the tracker sleeps with its radio listening and stays silent until your Loko Ground calls its ID1 with the <code>wakeup</code> command. It then gets a GPS fix, sends its position once and goes back to sleep. Right after it is switched on, it sends one position by itself. It uses the P2P settings below, so the frequency and encryption key must match the Loko Ground. Give each tracker its own ID1 to call it alone.</p>
+<div class="field">
+<label for="frequencyInput">Frequency (Hz)</label>
+<input id="frequencyInput" inputmode="numeric" max="926000000" min="860000000" step="1" type="number" value="915000000"/>
+<p class="field-copy">Operating frequency in Hz for Loko-AIR peer-to-peer communication, 860000000 to 926000000 (e.g. 868100000).</p>
+</div>
+<div class="field">
+<div class="field-head">
+<label for="powerRange">TX Power</label>
+<output for="powerRange" id="powerValue">14 dBm</output>
+</div>
+<input id="powerRange" max="22" min="2" type="range" value="0"/>
+<p class="field-copy">Transmission power level for the radio output stage.</p>
+</div>
+<div class="two-column p2p-ids">
+<div class="field">
+<label for="id1">ID1</label>
+<input id="id1" inputmode="numeric" spellcheck="false" type="text" value=""/>
+</div>
+<div class="field">
+<div aria-label="ID value format" class="id-format-row">
+<span class="id-format-label" id="idFormatDecLabel">DEC</span>
+<label class="toggle" for="idFormatToggle">
+<input aria-label="Switch ID format DEC or HEX" id="idFormatToggle" type="checkbox"/>
+<span class="toggle-track"></span>
+</label>
+<span class="id-format-label" id="idFormatHexLabel">HEX</span>
+</div>
+</div>
+<div class="field">
+<label for="id2">ID2</label>
+<input id="id2" inputmode="numeric" spellcheck="false" type="text" value=""/>
+</div>
+</div>
+<div class="field p2p-options">
+<div class="toggle-row">
+<span>Enable P2P Encryption</span>
+<label class="toggle" for="isP2pEncrypted">
+<input aria-label="Enable P2P Encryption" id="isP2pEncrypted" type="checkbox"/>
+<span class="toggle-track"></span>
+</label>
+</div>
+<div class="p2p-key-block">
+<label for="p2pEncryptionKey">P2P Key</label>
+<div class="p2p-key-row">
+<input autocomplete="off" disabled="" id="p2pEncryptionKey" inputmode="text" maxlength="64" placeholder="The current key is hidden. Please enter a new key to update it, or leave the field empty to retain the existing key." spellcheck="false" type="text" value=""/>
+</div>
+<p class="field-copy">Enter 64 HEX characters (32 bytes) for the 256-bit encryption key.</p>
+</div>
+<div class="toggle-row">
+<span>Include Velocity &amp; Altitude In Air Data</span>
+<label class="toggle" for="isExtendedPacket">
+<input aria-label="Use Extended Packet" id="isExtendedPacket" type="checkbox"/>
+<span class="toggle-track"></span>
+</label>
+</div>
+</div>
+</div>
+<div class="panel" data-panel="lorawan" hidden="">
+<div class="two-column">
+<div class="field">
+<label for="loraWanRegion">Region</label>
+<select id="loraWanRegion">
+<option>AS923</option>
+<option>AU915</option>
+<option selected="">EU868</option>
+<option>IN865</option>
+<option>KR920</option>
+<option>RU864</option>
+<option>US915</option>
+</select>
+</div>
+</div>
+<div class="field">
+<label for="devEui">DevEUI</label>
+<input autocomplete="off" id="devEui" inputmode="text" maxlength="16" spellcheck="false" type="text" value=""/>
+</div>
+<div class="field">
+<label for="appEui">AppEUI</label>
+<input autocomplete="off" id="appEui" inputmode="text" maxlength="16" spellcheck="false" type="text" value=""/>
+</div>
+<div class="field">
+<label for="appKey">AppKey</label>
+<input autocomplete="off" id="appKey" inputmode="text" maxlength="32" placeholder="The current key is hidden. Please enter a new key to update it, or leave the field empty to retain the existing key." spellcheck="false" type="text" value=""/>
+</div>
+</div>
+<div class="panel" data-panel="meshtastic" hidden="">
+<div class="two-column">
+<div class="field">
+<label for="meshRegion">Region</label>
+<select id="meshRegion"></select>
+</div>
+<div class="field">
+<label for="meshPreset">Preset</label>
+<select id="meshPreset"></select>
+</div>
+</div>
+<div class="field">
+<div class="field-head">
+<label for="meshFrequency">Frequency</label>
+<output id="meshFrequency"></output>
+</div>
+<p class="field-copy" id="meshFrequencyCopy"></p>
+<p class="mesh-note" hidden="" id="meshFrequencyNote"></p>
+</div>
+<div class="two-column">
+<div class="field">
+<label for="meshChannel">Channel Name</label>
+<input autocomplete="off" id="meshChannel" maxlength="11" placeholder="LongFast" spellcheck="false" type="text" value=""/>
+<p class="field-copy">Case sensitive, up to 11 characters, no spaces. Leave it empty to use the preset name, as Meshtastic does.</p>
+</div>
+<div class="field">
+<label for="meshHops">Hop Limit</label>
+<select id="meshHops">
+<option value="0">0</option>
+<option value="1">1</option>
+<option value="2">2</option>
+<option selected="" value="3">3</option>
+<option value="4">4</option>
+<option value="5">5</option>
+<option value="6">6</option>
+<option value="7">7</option>
+</select>
+<p class="field-copy">How many times Meshtastic nodes relay each position. At 0, only nodes in direct range receive it.</p>
+</div>
+</div>
+<div class="field">
+<div class="field-head">
+<label for="meshPowerRange">TX Power</label>
+<output for="meshPowerRange" id="meshPowerValue">14 dBm</output>
+</div>
+<input id="meshPowerRange" max="22" min="2" type="range" value="14"/>
+<p class="field-copy">The same setting as the P2P TX power.</p>
+<p class="mesh-note" hidden="" id="meshPowerNote"></p>
+</div>
+<div class="field p2p-key-block">
+<label for="meshKey">Channel Key</label>
+<input autocomplete="off" id="meshKey" maxlength="64" spellcheck="false" type="text" value=""/>
+<p class="field-copy">Paste the key in the base64 form the Meshtastic app shows for the channel: AQ== is the default key, AA== is no encryption, or a 16- or 32-byte AES key.</p>
+<p class="field-copy" id="meshKeyStatus"></p>
+<p aria-live="polite" class="mesh-warning" hidden="" id="meshKeyWarning"></p>
+</div>
+<div class="field">
+<label for="meshNodeId">Node ID</label>
+<input id="meshNodeId" readonly="" spellcheck="false" type="text" value=""/>
+<p class="field-copy">Fixed by the tracker's chip. Meshtastic apps list the tracker as "Loko" followed by the last four characters of this ID.</p>
+</div>
+<div class="field">
+<p class="field-copy">In this mode the tracker only transmits. It does not relay or receive Meshtastic messages.</p>
+</div>
+</div>
+<footer class="actions">
+<button class="dark-button" id="saveButton" type="button">Save Changes</button>
+<button class="ghost-button" id="resetButton" type="button">Reset to Defaults</button>
+<span aria-live="polite" class="save-status" id="saveStatus"></span>
+</footer>
+<div class="serial-terminal">
+<div class="serial-terminal-bar">
+<span>Serial Output</span>
+<button id="termClearBtn" type="button">Clear</button>
+</div>
+<div class="serial-terminal-output" id="termOutput">
+<span class="term-line term-muted">Waiting for connection…</span>
+</div>
+</div>
+</section>
+</div>
+<div class="device-panel" data-device-panel="ground" hidden="">
+<section class="card status-card">
+<div class="status-meta">
+<div class="status-cluster">
+<span aria-hidden="true" class="status-icon disconnected" id="groundStatusIcon">
+<svg fill="none" viewbox="0 0 24 24">
+<g class="wire-connected" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7">
+<path d="M3.5 12H9"></path>
+<path d="M9 12C9 9.8 10.8 8 13 8H16"></path>
+<path d="M16 6.5V9.5"></path>
+<path d="M16 14.5V17.5"></path>
+<path d="M16 12H20.5"></path>
+</g>
+<g class="wire-disconnected" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7">
+<path d="M3.5 12H8"></path>
+<path d="M9.8 10.3L11.5 8.6"></path>
+<path d="M9.8 13.7L11.5 15.4"></path>
+<path d="M14.2 10.3L12.5 8.6"></path>
+<path d="M14.2 13.7L12.5 15.4"></path>
+<path d="M16 6.5V9.5"></path>
+<path d="M16 14.5V17.5"></path>
+<path d="M16 12H20.5"></path>
+</g>
+</svg>
+</span>
+<div>
+<div class="status-title disconnected" id="groundConnectionLabel">Disconnected</div>
+<div class="status-hint" id="groundConnectionHint">Browser access to the Ground Unit has not been granted.</div>
+<div class="port-info" id="groundPortInfo">Port: not selected</div>
+</div>
+</div>
+</div>
+<button class="primary-button disconnected" id="groundConnectButton" type="button">
+<span id="groundConnectButtonLabel">Connect</span>
+</button>
+</section>
+<section class="card workspace-card">
+<div class="field">
+<label for="groundId2">ID2</label>
+<input id="groundId2" inputmode="numeric" max="99" min="0" step="1" type="number" value=""/>
+<p class="field-copy">Ground Unit ID2 identifier.</p>
+</div>
+<div class="field">
+<label for="groundFreq">Frequency (Hz)</label>
+<input id="groundFreq" inputmode="numeric" max="926000000" min="860000000" step="1" type="number" value=""/>
+<p class="field-copy">Operating frequency in Hz, 860000000 to 926000000 (e.g. 868000000).</p>
+</div>
+<div class="field">
+<label for="groundP2pKey">P2P Encryption Key</label>
+<input autocomplete="off" id="groundP2pKey" inputmode="text" maxlength="64" placeholder="Enter 64 HEX characters (32 bytes) to update, or leave empty" spellcheck="false" type="text" value=""/>
+<p class="field-copy">Enter 64 HEX characters (32 bytes) for the 256-bit encryption key.</p>
+</div>
+<footer class="actions">
+<button class="dark-button" disabled="" id="groundReadButton" type="button">Read</button>
+<button class="dark-button" disabled="" id="groundSendButton" type="button">Send</button>
+<span aria-live="polite" class="save-status" id="groundSaveStatus"></span>
+</footer>
+</section>
+<section class="card workspace-card" id="groundMonitorCard">
+<div class="fw-row" style="margin-bottom:6px;">
+<span class="fw-label">Serial Monitor</span>
+<span class="fw-status-dot" id="groundMonitorDot"></span>
+</div>
+<p class="field-copy">Live serial output from the Ground Unit at 115200 baud. Everything the device prints appears here while connected — including messages sent outside of Read and Send.</p><div class="serial-terminal serial-terminal-tall">
+<div class="serial-terminal-bar">
+<span>Serial Output</span>
+<span class="serial-terminal-bar-actions">
+<label class="serial-terminal-toggle"><input checked="" id="groundTermAutoscroll" type="checkbox"/> Autoscroll</label>
+<label class="serial-terminal-toggle"><input id="groundTermTimestamps" type="checkbox"/> Timestamps</label>
+<button id="groundTermClearBtn" type="button">Clear</button>
+</span>
+</div>
+<div class="serial-terminal-output" id="groundTermOutput">
+<span class="term-line term-muted">Waiting for connection…</span>
+</div>
+<form class="serial-terminal-input" id="groundTermForm">
+<span class="serial-terminal-prompt">&gt;</span>
+<input autocomplete="off" disabled="" id="groundTermInput" placeholder="Type a command and press Enter (e.g. info)" spellcheck="false" type="text"/>
+<button class="serial-terminal-export" disabled="" id="groundTermExportBtn" type="button">↓ Export Log</button>
+</form>
+</div></section>
+</div>
+</div>
+<div class="main-panel" data-main-panel="firmware-updater" hidden="">
+<div aria-label="Device" class="device-tab-strip" role="tablist">
+<button aria-selected="true" class="device-tab is-active" data-device-tab="fw-air" role="tab" type="button">Loko Air</button>
+<button aria-selected="false" class="device-tab" data-device-tab="fw-ground" role="tab" type="button">Loko Ground</button>
+</div>
+<div class="device-panel is-active" data-device-panel="fw-air">
+<div class="fw-updater" id="fw-updater-panel">
+<!-- Device -->
+<div class="fw-section">
+<div class="fw-row">
+<span class="fw-status-dot" id="fw-status-icon"></span>
+<span class="fw-label">Device</span>
+<span class="fw-status-text" id="fw-device-status">Disconnected</span>
+</div>
+<div class="fw-actions">
+<button class="dark-button" id="fw-connect-btn" type="button">Connect</button>
+<button class="ghost-button" id="fw-disconnect-btn" style="display:none" type="button">Disconnect</button>
+</div>
+<div class="fw-device-info" id="fw-device-info"></div>
+</div>
+<!-- Firmware (hidden inputs kept for code compatibility) -->
+<input accept=".bin,.hex" id="fw-file-input" style="display:none" type="file"/>
+<div id="fw-drop-zone" style="display:none"></div>
+<button id="fw-download-firmware-btn" style="display:none"></button>
+<div id="fw-firmware-info" style="display:none">
+<span id="fw-firmware-filename"></span>
+<span id="fw-firmware-size"></span>
+<span id="fw-firmware-checksum"></span>
+</div>
+<!-- Flash -->
+<div class="fw-section">
+<div class="fw-row">
+<span class="fw-label">Flash</span>
+<span class="fw-version-badge" id="fw-version-badge">v2.2.1 available</span>
+</div>
+<div class="field-copy" id="airFwChangelog" style="margin-top:6px;"><strong>What's new in v2.2.1:</strong>
+<ul style="margin:4px 0 0; padding-left:18px;">
+<li>Added support for the Meshtastic protocol.</li>
+<li>Fixed an issue affecting altitude data.</li>
+<li>Fixed a bug in the button-controlled power on/off sequence.</li>
+</ul>
+</div>
+<div class="field" style="margin-top:4px; margin-bottom:10px;">
+<div class="fw-source-options">
+<label class="fw-source-label"><input checked="" id="fw-source-bundled" name="airFwSource" type="radio"/> Latest (v2.2.1)</label>
+<label class="fw-source-label"><input id="fw-source-experimental" name="airFwSource" type="radio"/> <span class="fw-experimental-label">Experimental (v2.2.6)</span> <span class="fw-experimental-note">– On-Demand mode</span></label>
+<label class="fw-source-label"><input id="fw-source-custom" name="airFwSource" type="radio"/> Custom .bin</label>
+</div>
+<input accept=".bin,.hex" id="fw-custom-file" style="display:none; margin-top:8px;" type="file"/>
+</div>
+<button class="dark-button fw-flash-btn-green" disabled="" id="fw-flash-btn" style="width:100%" type="button">Flash Firmware</button>
+<div class="fw-progress-wrap" id="fw-download-container" style="display:none">
+<div class="fw-progress-header">
+<span id="fw-download-phase">Downloading firmware...</span>
+<span id="fw-download-text">0%</span>
+</div>
+<div class="fw-progress-bg"><div class="fw-progress-bar" id="fw-download-bar" style="background:#3b82f6"></div></div>
+</div>
+<div class="fw-progress-wrap" id="fw-progress-container" style="display:none">
+<div class="fw-progress-header">
+<span id="fw-progress-phase">Ready</span>
+<span id="fw-progress-text">0%</span>
+</div>
+<div class="fw-progress-bg"><div class="fw-progress-bar" id="fw-progress-bar"></div></div>
+</div>
+<div class="fw-badge" id="fw-verification-badge" style="display:none"></div>
+</div>
+<!-- Log -->
+<div class="fw-section">
+<div class="fw-row"><span class="fw-label">Log</span></div>
+<div class="fw-log-container" id="fw-log-container"></div>
+</div>
+</div>
+</div>
+<div class="device-panel" data-device-panel="fw-ground" hidden="">
+<section class="card workspace-card" id="groundFwCard">
+<div class="fw-row" style="margin-bottom:6px;">
+<span class="fw-label">Firmware Update</span>
+<span class="fw-version-badge" id="groundFwBadge">v1.9.0 bundled</span>
+</div>
+<p class="field-copy">Flash the Loko Ground (ESP32) firmware over USB. The image is written entirely in your browser — nothing is uploaded. Saved settings (ID2, frequency, P2P key) are kept in NVS across updates.</p>
+<div class="field-copy" id="groundFwChangelog" style="margin-top:6px;"><strong>What's new in v1.9.0:</strong>
+<ul style="margin:4px 0 0; padding-left:18px;">
+<li>The <code>wakeup</code> command, which calls Loko Air trackers in On-Demand mode, now also works over Bluetooth from a phone.</li>
+<li>Since v1.9.0: <code>wakeup</code> over USB, a more accurate battery reading and a larger packet log that can be downloaded over Bluetooth.</li>
+</ul>
+</div>
+<div class="fw-section" style="margin-top:10px;">
+<div class="fw-row" style="margin-bottom:6px;"><span class="fw-label">How to enter flash mode</span></div>
+<ol class="fw-steps" style="margin:0; padding-left:20px; font-size:0.82rem; line-height:1.7; color:var(--text-secondary);">
+<li>Press and <strong>hold the Power button</strong>.</li>
+<li>Press and <strong>hold the IO button</strong>.</li>
+<li>While holding both IO and Power, press the <strong>EN (RESET)</strong> button once.</li>
+<li><strong>Release the IO button</strong> (keep holding Power).</li>
+<li>Press <strong>Flash Firmware</strong> below and select the serial port.</li>
+<li>When the progress bar reaches <strong>100%</strong>, release the Power button.</li>
+<li>Press the <strong>EN (RESET)</strong> button once. Done.</li>
+</ol>
+<div class="fw-row"><a href="https://www.youtube.com/watch?v=SFFNoZZP6iw" rel="noopener" style="font-size:0.82rem;color:#dc2626;text-decoration:underline;" target="_blank">▶ Watch video: How to enter flash mode</a></div>
+</div>
+<div class="field" style="margin-top:10px;">
+<label class="fw-source-label"><input checked="" id="groundFwBundled" name="groundFwSource" type="radio"/> Latest (v1.9.0)</label>
+<label class="fw-source-label" style="margin-left:14px;"><input id="groundFwCustom" name="groundFwSource" type="radio"/> Custom .bin</label>
+<input accept=".bin" id="groundFwFile" style="display:none; margin-top:8px;" type="file"/>
+</div>
+<button class="dark-button fw-flash-btn-green" id="groundFlashButton" style="width:100%; margin-top:12px;" type="button">Flash Firmware</button>
+<div class="fw-progress-wrap" id="groundFwProgressWrap" style="display:none">
+<div class="fw-progress-header"><span id="groundFwPhase">Flashing…</span><span id="groundFwPct">0%</span></div>
+<div class="fw-progress-bg"><div class="fw-progress-bar" id="groundFwBar"></div></div>
+</div>
+<div class="fw-section" style="margin-top:12px;">
+<div class="fw-row"><span class="fw-label">Log</span></div>
+<div class="fw-log-container" id="groundFwLog"></div>
+</div>
+<p class="field-copy" style="margin-top:8px;">If flashing does not start, hold the <strong>BOOT</strong> button on the Ground Unit while clicking Flash Firmware.</p>
+</section>
+</div>
+</div><div class="main-panel" data-main-panel="gnss-trace" hidden="">
+<div class="status-mirror" data-mirror="air"></div>
+<section class="card gnss-trace-card">
+<div class="field">
+<div class="field-head gnss-trace-map-head">
+<label for="gnssTraceMap">GNSS Trace Map</label>
+<div aria-label="Map view mode" class="gnss-trace-map-modes" hidden="" id="gnssTraceMapModes" role="group">
+<button aria-pressed="true" class="gnss-trace-map-mode is-active" data-map-mode="2d" type="button">2D</button>
+<button aria-pressed="false" class="gnss-trace-map-mode" data-map-mode="3d" type="button">3D</button>
+</div>
+</div>
+<div aria-label="GNSS trace map" class="gnss-trace-map" id="gnssTraceMap"></div>
+<div aria-label="GNSS trace map, 3D view" class="gnss-trace-map" hidden="" id="gnssTraceMap3d"></div>
+<p class="gnss-trace-map-note" hidden="" id="gnssTraceMapNote"></p>
+<div aria-label="GNSS trace playback" class="gnss-trace-playback">
+<button aria-label="Play GNSS trace" class="gnss-trace-playback-button" disabled="" id="gnssTracePlayButton" type="button">
+<span aria-hidden="true" class="gnss-trace-playback-icon">▶</span>
+<span id="gnssTracePlayLabel">Play</span>
+</button>
+<input aria-label="GNSS trace position" class="gnss-trace-playback-slider" disabled="" id="gnssTracePlaybackSlider" max="0" min="0" step="1" type="range" value="0"/>
+<output aria-live="polite" class="gnss-trace-playback-position" for="gnssTracePlaybackSlider" id="gnssTracePlaybackPosition">0 / 0</output>
+</div>
+</div>
+<div class="field">
+<div class="gnss-trace-toolbar">
+<button class="ghost-button" id="readGnssTraceButton" type="button">Read Trace</button>
+<button class="ghost-button" disabled="" id="exportGnssTraceButton" type="button">Export to .gpx</button>
+<button class="ghost-button" disabled="" id="exportGnssTraceCsvButton" type="button">Export to .csv</button>
+<button class="ghost-button" id="eraseGnssTraceButton" type="button">Erase Trace</button>
+</div>
+<p class="field-copy">Reads GNSS trace log using command gtrace print.</p>
+<div aria-live="polite" class="gnss-trace-progress-wrap">
+<progress class="gnss-trace-progress" id="gnssTraceProgress" max="100" value="0"></progress>
+<span class="gnss-trace-progress-label" id="gnssTraceProgressLabel">0%</span>
+</div>
+</div>
+<div class="field">
+<div class="gnss-trace-output-head">
+<label for="gnssTraceOutputTable">GNSS Trace Output</label>
+<span class="gnss-trace-selection-summary" id="gnssTraceSelectionSummary">No records</span>
+</div>
+<div aria-label="GNSS trace output table" class="gnss-trace-table-wrap" role="region">
+<table class="gnss-trace-table" id="gnssTraceOutputTable">
+<thead>
+<tr>
+<th class="gnss-trace-select-col" scope="col"><label class="gnss-trace-select-all"><input aria-label="Select all trace records for export" id="gnssTraceSelectAll" type="checkbox"/><span>All</span></label></th>
+<th scope="col">#</th>
+<th scope="col">Date</th>
+<th scope="col">Time</th>
+<th scope="col">Latitude</th>
+<th scope="col">Longitude</th>
+<th scope="col">Alt</th>
+<th scope="col">Speed</th>
+<th scope="col">HDOP</th>
+<th scope="col">Batt (V)</th>
+</tr>
+</thead>
+<tbody id="gnssTraceOutputBody">
+<tr class="gnss-trace-row-message">
+<td colspan="10">Trace output will appear here after pressing 'Read Trace'.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+</div></section>
+</main>
+<script src="vendor/leaflet-1.9.4.min.js"></script>
+<script src="app.js?v=20261228b"></script>
+<script>
+  // Hide compat banner in supported browsers
+  if ('serial' in navigator) {
+    var b = document.getElementById('compatBanner');
+    if (b) b.classList.add('hidden');
+  }
+</script>
+<script src="vendor/serial.js"></script>
+<script>
+// ── Firmware Updater (embedded) ──────────────────────────────────────────────
+const _DB_NAME = 'stm32-updater';
+const _DB_VERSION = 1;
+const _BACKUP_STORE = 'backups';
+const _STM32_FLASH_ORIGIN = 0x08000000;
+const _STM32_FLASH_BASE = 0x08008000;
+const _STM32_FLASH_PAGE_SIZE = 2048;
+const _STM32_SRAM_BASE = 0x20000000;
+const _STM32_SRAM_END = 0x30000000;
+// Air firmware the Flash panel can download. Experimental is v2.2.6, a build
+// with request mode (On-Demand), offered beside the current release.
+const _AIR_FIRMWARE_SOURCES = {
+  bundled: { url: 'firmware/loko_v2.2.1.hex', filename: 'loko_v2.2.1.hex', badge: 'v2.2.1 available', experimental: false },
+  experimental: { url: 'firmware/loko_v2.2.6-experimental.hex', filename: 'loko_v2.2.6-experimental.hex', badge: 'v2.2.6 experimental', experimental: true },
+};
+
+async function _parseHexFile(content) {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      const lines = content.split(/\r\n|\n|\r/);
+      let dataRecords = [];
+      let extendedAddress = 0;
+      let minAddress = Infinity;
+      let maxAddress = 0;
+      for (const line of lines) {
+        if (!line.startsWith(':')) continue;
+        const data = _hexLineToBytes(line);
+        if (!data || data.length < 5) continue;
+        const byteCount = data[0];
+        const address = (data[1] << 8) | data[2];
+        const recordType = data[3];
+        if (byteCount !== data.length - 5) continue;
+        switch (recordType) {
+          case 0x00: {
+            const fullAddress = (extendedAddress << 16) | address;
+            const dataBytes = Array.from(data.slice(4, 4 + byteCount));
+            dataRecords.push({ address: fullAddress, data: dataBytes });
+            if (fullAddress < minAddress) minAddress = fullAddress;
+            if (fullAddress + byteCount > maxAddress) maxAddress = fullAddress + byteCount;
+            break;
+          }
+          case 0x02: if (byteCount === 2) { extendedAddress = (data[4] << 12) | (data[5] << 4); } break;
+          case 0x04: if (byteCount === 2) { extendedAddress = ((data[4] << 24) | (data[5] << 16)) >> 16; } break;
+          case 0x01: break;
+        }
+      }
+      if (minAddress === Infinity) { resolve({ data: new Uint8Array(0), baseAddress: _STM32_FLASH_BASE }); return; }
+      const binarySize = maxAddress - minAddress;
+      const binary = new Uint8Array(binarySize);
+      binary.fill(0xFF);
+      for (const rec of dataRecords) { binary.set(rec.data, rec.address - minAddress); }
+      let baseAddress = minAddress;
+      if (baseAddress < _STM32_FLASH_BASE && binary.length >= 8) {
+        const view = new DataView(binary.buffer, binary.byteOffset, binary.byteLength);
+        const resetVector = view.getUint32(4, true);
+        if (resetVector >= _STM32_FLASH_BASE) { baseAddress = _STM32_FLASH_BASE; }
+      }
+      resolve({ data: binary, baseAddress });
+    }, 0);
+  });
+}
+
+function _hexLineToBytes(hexLine) {
+  const bytes = [];
+  for (let i = 1; i < hexLine.length; i += 2) {
+    const byte = parseInt(hexLine.substr(i, 2), 16);
+    if (isNaN(byte)) return null;
+    bytes.push(byte);
+  }
+  return new Uint8Array(bytes);
+}
+
+class FirmwareUpdater {
+  constructor() {
+    this.serial = new SerialManager();
+    this.bootloader = null;
+    this.connected = false;
+    this.isConnecting = false;
+    this.isFlashing = false;
+    this.isRebooting = false;
+    this.firmwareData = null;
+    this.firmwareBaseAddress = _STM32_FLASH_BASE;
+    this.firmwareChecksum = null;
+    this.backupChecksum = null;
+    this.backupData = null;
+    this.backupBaseAddress = _STM32_FLASH_BASE;
+    this.db = null;
+    this.elements = {};
+    this.handleFileSelect = this.handleFileSelect.bind(this);
+    this.handleDrop = this.handleDrop.bind(this);
+  }
+
+  async init() {
+    if (!this.serial.isSupported()) { this.showUnsupportedBrowser(); return; }
+    this.cacheElements();
+    await this.initDB();
+    this.setupEventListeners();
+    this.log('Ready. Connect your STM32 device.');
+  }
+
+  cacheElements() {
+    this.elements = {
+      connectBtn: document.getElementById('fw-connect-btn'),
+      deviceStatus: document.getElementById('fw-device-status'),
+      deviceInfo: document.getElementById('fw-device-info'),
+      disconnectBtn: document.getElementById('fw-disconnect-btn'),
+      dropZone: document.getElementById('fw-drop-zone'),
+      downloadFirmwareBtn: document.getElementById('fw-download-firmware-btn'),
+      fileInput: document.getElementById('fw-file-input'),
+      firmwareInfo: document.getElementById('fw-firmware-info'),
+      firmwareFilename: document.getElementById('fw-firmware-filename'),
+      firmwareSize: document.getElementById('fw-firmware-size'),
+      firmwareChecksum: document.getElementById('fw-firmware-checksum'),
+      flashBtn: document.getElementById('fw-flash-btn'),
+      downloadContainer: document.getElementById('fw-download-container'),
+      downloadBar: document.getElementById('fw-download-bar'),
+      downloadText: document.getElementById('fw-download-text'),
+      downloadPhase: document.getElementById('fw-download-phase'),
+      progressContainer: document.getElementById('fw-progress-container'),
+      progressBar: document.getElementById('fw-progress-bar'),
+      progressText: document.getElementById('fw-progress-text'),
+      progressPhase: document.getElementById('fw-progress-phase'),
+      statusIcon: document.getElementById('fw-status-icon'),
+      verificationBadge: document.getElementById('fw-verification-badge'),
+      logContainer: document.getElementById('fw-log-container'),
+      sourceBundled: document.getElementById('fw-source-bundled'),
+      sourceExperimental: document.getElementById('fw-source-experimental'),
+      sourceCustom: document.getElementById('fw-source-custom'),
+      customFile: document.getElementById('fw-custom-file'),
+      versionBadge: document.getElementById('fw-version-badge'),
+    };
+  }
+
+  setupEventListeners() {
+    this.elements.connectBtn.addEventListener('click', () => this.connect());
+    this.elements.disconnectBtn.addEventListener('click', () => this.disconnect());
+    this.elements.dropZone.addEventListener('dragover', (e) => { e.preventDefault(); this.elements.dropZone.classList.add('drag-over'); });
+    this.elements.dropZone.addEventListener('dragleave', () => { this.elements.dropZone.classList.remove('drag-over'); });
+    this.elements.dropZone.addEventListener('drop', this.handleDrop);
+    this.elements.dropZone.addEventListener('click', () => { this.elements.fileInput.click(); });
+    this.elements.fileInput.addEventListener('change', this.handleFileSelect);
+    this.elements.downloadFirmwareBtn.addEventListener('click', () => this.downloadLatestFirmware());
+    this.elements.flashBtn.addEventListener('click', () => this.flashFirmware());
+    if (this.elements.sourceCustom) {
+      this.elements.sourceCustom.addEventListener('change', () => {
+        this.elements.customFile.style.display = 'block';
+        this.setVersionBadge('custom .bin', false);
+      });
+      const useDownloadedFirmware = () => {
+        this.elements.customFile.style.display = 'none';
+        this.elements.customFile.value = '';
+        this.firmwareData = null;
+        const source = this.selectedFirmwareSource();
+        this.setVersionBadge(source.badge, source.experimental);
+      };
+      this.elements.sourceBundled.addEventListener('change', useDownloadedFirmware);
+      if (this.elements.sourceExperimental) this.elements.sourceExperimental.addEventListener('change', useDownloadedFirmware);
+      this.elements.customFile.addEventListener('change', this.handleFileSelect);
+    }
+    this.updateUI();
+  }
+
+  async initDB() {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open(_DB_NAME, _DB_VERSION);
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => { this.db = request.result; resolve(); };
+      request.onupgradeneeded = (event) => {
+        const db = event.target.result;
+        if (!db.objectStoreNames.contains(_BACKUP_STORE)) { db.createObjectStore(_BACKUP_STORE, { keyPath: 'id', autoIncrement: true }); }
+      };
+    });
+  }
+
+  async connect() {
+    if (this.isConnecting || this.connected) return;
+    this.isConnecting = true;
+    this.elements.connectBtn.disabled = true;
+    try {
+      this.log('Requesting serial port...');
+      this.updateDeviceStatus('Connecting...', 'pending');
+      const port = await this.serial.requestPort();
+      if (!port) { this.updateDeviceStatus('No port selected', 'error'); return; }
+      this.log('Opening port...');
+      await this.openSerialPort(port);
+      this.bootloader = new BootloaderProtocol(this.serial);
+      this.connected = true;
+      this.updateDeviceStatus('Connected', 'success');
+      this.updateDeviceInfo();
+      this.elements.connectBtn.style.display = 'none';
+      this.elements.disconnectBtn.style.display = 'block';
+      this.log('Connected via Web Serial');
+      await this.rebootToBootloader();
+      await this.checkBackup();
+      this.updateUI();
+    } catch (err) {
+      const message = this.getConnectionErrorMessage(err);
+      this.log(`Connection failed: ${message}`, 'error');
+      this.updateDeviceStatus('Connection failed', 'error');
+      this.connected = false;
+      this.elements.connectBtn.style.display = 'block';
+      this.elements.disconnectBtn.style.display = 'none';
+      this.updateUI();
+    } finally {
+      this.isConnecting = false;
+      this.elements.connectBtn.disabled = false;
+    }
+  }
+
+  async openSerialPort(port) {
+    try { await this.serial.open(port); }
+    catch (err) {
+      if (!this.isPortOpenFailure(err)) throw err;
+      this.log('Port did not open; retrying once after release delay...', 'warning');
+      await new Promise(r => setTimeout(r, 1000));
+      await this.serial.open(port);
+    }
+  }
+
+  isPortOpenFailure(err) { return err && /open serial port|already open|busy|denied/i.test(err.message || ''); }
+
+  getConnectionErrorMessage(err) {
+    if (this.isPortOpenFailure(err)) return 'Serial port is busy or not released. Close STM32CubeProgrammer and other browser tabs using this port, then unplug/replug the device and try again.';
+    return err.message || 'Unknown error';
+  }
+
+  async disconnect() {
+    try {
+      await this.serial.close();
+      this.connected = false;
+      this.updateDeviceStatus('Disconnected', '');
+      this.elements.deviceInfo.innerHTML = '';
+      this.elements.connectBtn.style.display = 'block';
+      this.elements.disconnectBtn.style.display = 'none';
+      this.log('Disconnected');
+      this.updateUI();
+    } catch (err) { this.log(`Disconnect error: ${err.message}`, 'error'); }
+  }
+
+  async rebootToBootloader() {
+    if (this.isRebooting || !this.connected || !this.bootloader) return;
+    this.isRebooting = true;
+    try {
+      this.log('Rebooting device to bootloader mode...');
+      this.updateDeviceStatus('Rebooting...', 'pending');
+      await this.serial.drain(100);
+      this.serial.clearReadBuffer();
+      this.bootloader.synced = false;
+      await this.serial.resetViaDtr();
+      this.log('Waiting for bootloader...');
+      this.serial.clearReadBuffer();
+      const synced = await this.waitForBootloader(8000, false);
+      if (synced) { this.log('Bootloader mode active', 'success'); this.updateDeviceStatus('Bootloader active', 'success'); }
+      else { this.log('Could not detect bootloader - device may not support auto-boot', 'warning'); this.updateDeviceStatus('Connected', 'success'); }
+    } catch (err) { this.log(`Reboot failed: ${err.message}`, 'error'); this.updateDeviceStatus('Reboot failed', 'error'); }
+    finally { this.isRebooting = false; }
+  }
+
+  async waitForBootloader(timeoutMs, allowCommandProbe = true) {
+    const deadline = Date.now() + timeoutMs;
+    while (Date.now() < deadline) {
+      await new Promise(r => setTimeout(r, 250));
+      try {
+        await this.serial.drain(25);
+        const synced = allowCommandProbe ? await this.bootloader.ensureSynced() : await this.bootloader.sync();
+        if (synced) return true;
+      } catch (err) { /* device may be resetting */ }
+    }
+    return false;
+  }
+
+  handleFileSelect(event) { const file = event.target.files[0]; if (file) this.loadFirmware(file); }
+
+  handleDrop(event) {
+    event.preventDefault();
+    this.elements.dropZone.classList.remove('drag-over');
+    const file = event.dataTransfer.files[0];
+    if (!file) return;
+    const ext = file.name.toLowerCase();
+    if (ext.endsWith('.bin') || ext.endsWith('.hex') || file.type === 'application/octet-stream') this.loadFirmware(file);
+    else this.log('Please drop a .bin or .hex file', 'error');
+  }
+
+  selectedFirmwareSource() {
+    return this.elements.sourceExperimental && this.elements.sourceExperimental.checked
+      ? _AIR_FIRMWARE_SOURCES.experimental
+      : _AIR_FIRMWARE_SOURCES.bundled;
+  }
+
+  setVersionBadge(text, experimental) {
+    if (!this.elements.versionBadge) return;
+    this.elements.versionBadge.textContent = text;
+    this.elements.versionBadge.classList.toggle('is-experimental', Boolean(experimental));
+  }
+
+  downloadLatestFirmware() {
+    const source = this.selectedFirmwareSource();
+    const a = document.createElement('a');
+    a.href = source.url;
+    a.download = source.filename;
+    a.click();
+    this.log(`Downloading ${source.filename}...`);
+  }
+
+  async loadFirmware(file) {
+    try {
+      this.log(`Loading firmware: ${file.name}`);
+      const ext = file.name.toLowerCase();
+      if (ext.endsWith('.hex')) {
+        const text = await file.text();
+        const parsed = await _parseHexFile(text);
+        this.firmwareData = parsed.data;
+        this.firmwareBaseAddress = parsed.baseAddress;
+        this.log('Parsed .hex file');
+      } else {
+        this.firmwareData = await file.arrayBuffer().then(buf => new Uint8Array(buf));
+        this.firmwareBaseAddress = _STM32_FLASH_BASE;
+      }
+      if (!this.firmwareData || this.firmwareData.length === 0) throw new Error('Firmware file is empty');
+      this.firmwareChecksum = await this.calculateChecksum(this.firmwareData);
+      this.elements.firmwareFilename.textContent = file.name;
+      this.elements.firmwareSize.textContent = this.formatSize(this.firmwareData.length);
+      this.elements.firmwareChecksum.textContent = this.formatChecksum(this.firmwareChecksum);
+      this.elements.firmwareInfo.style.display = 'block';
+      this.log(`Firmware loaded: ${this.formatSize(this.firmwareData.length)}`);
+      this.log(`Address: 0x${this.firmwareBaseAddress.toString(16).toUpperCase()}`);
+      this.log(`SHA-256: ${this.formatChecksum(this.firmwareChecksum)}`);
+      this.validateFirmwareVectorTable();
+      this.updateUI();
+    } catch (err) {
+      this.log(`Failed to load firmware: ${err.message}`, 'error');
+      this.firmwareData = null;
+      this.firmwareBaseAddress = _STM32_FLASH_BASE;
+      this.updateUI();
+    }
+  }
+
+  async calculateChecksum(data) {
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    return new Uint8Array(hashBuffer);
+  }
+
+  async verifyFirmwareWrite(address, expectedData) {
+    this.log('Verifying written firmware...');
+    const readBack = new Uint8Array(expectedData.length);
+    const chunkSize = 128;
+    const chunks = Math.ceil(expectedData.length / chunkSize);
+    for (let i = 0; i < chunks; i++) {
+      const offset = i * chunkSize;
+      const size = Math.min(chunkSize, expectedData.length - offset);
+      const chunk = await this.bootloader.readMemory(address + offset, size);
+      readBack.set(chunk, offset);
+      const progress = 95 + (4 * (i + 1) / chunks);
+      this.updateProgress(progress, `Verifying ${Math.round(progress)}%`);
+    }
+    for (let i = 0; i < expectedData.length; i++) {
+      if (readBack[i] !== expectedData[i]) throw new Error(`Verification failed at 0x${(address + i).toString(16).toUpperCase()}`);
+    }
+    const readChecksum = await this.calculateChecksum(readBack);
+    this.log(`Verified SHA-256: ${this.formatChecksum(readChecksum)}`);
+  }
+
+  async eraseFirmwareRange() {
+    const firstPage = Math.floor((this.firmwareBaseAddress - _STM32_FLASH_ORIGIN) / _STM32_FLASH_PAGE_SIZE);
+    const pageCount = Math.ceil(this.firmwareData.length / _STM32_FLASH_PAGE_SIZE);
+    const pages = Array.from({ length: pageCount }, (_, i) => firstPage + i);
+    this.log(`Erasing application sectors ${firstPage}-${pages[pages.length - 1]}...`);
+    await this.bootloader.erasePages(pages);
+    this.log('Application sectors erased');
+  }
+
+  validateFirmwareVectorTable() {
+    if (!this.firmwareData || this.firmwareData.length < 8) throw new Error('Firmware is too small to contain a vector table');
+    const { initialStack, resetVector } = this.getFirmwareVectorTable();
+    if (initialStack < _STM32_SRAM_BASE || initialStack >= _STM32_SRAM_END) throw new Error(`Invalid vector table: stack pointer 0x${initialStack.toString(16).toUpperCase()} is not in SRAM`);
+    if (resetVector < _STM32_FLASH_BASE || resetVector >= _STM32_FLASH_BASE + 0x400000) throw new Error(`Invalid vector table: reset vector 0x${resetVector.toString(16).toUpperCase()} is not in flash`);
+    this.log(`Initial SP: 0x${initialStack.toString(16).toUpperCase()}`);
+    this.log(`Reset vector: 0x${resetVector.toString(16).toUpperCase()}`);
+  }
+
+  getFirmwareVectorTable() {
+    const view = new DataView(this.firmwareData.buffer, this.firmwareData.byteOffset, this.firmwareData.byteLength);
+    return { initialStack: view.getUint32(0, true), resetVector: view.getUint32(4, true) };
+  }
+
+  async fetchFirmware() {
+    this.elements.downloadContainer.style.display = 'block';
+    this.updateDownloadProgress(0, 'Downloading firmware...');
+    const source = this.selectedFirmwareSource();
+    this.log(`Downloading ${source.filename}...`);
+    const response = await fetch(source.url);
+    if (!response.ok) throw new Error(`Firmware download failed: HTTP ${response.status}`);
+    const contentLength = response.headers.get('Content-Length');
+    const total = contentLength ? parseInt(contentLength) : 0;
+    const reader = response.body.getReader();
+    const chunks = [];
+    let received = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      received += value.length;
+      if (total) this.updateDownloadProgress(100 * received / total, 'Downloading...');
+    }
+    this.updateDownloadProgress(100, 'Download complete');
+    const text = await new Blob(chunks).text();
+    const parsed = await _parseHexFile(text);
+    this.firmwareData = parsed.data;
+    this.firmwareBaseAddress = parsed.baseAddress;
+    this.firmwareChecksum = await this.calculateChecksum(this.firmwareData);
+    this.log(`Downloaded: ${this.formatSize(this.firmwareData.length)}`);
+    this.log(`SHA-256: ${this.formatChecksum(this.firmwareChecksum)}`);
+    this.validateFirmwareVectorTable();
+  }
+
+  updateDownloadProgress(percent, phase) {
+    this.elements.downloadBar.style.width = `${percent}%`;
+    this.elements.downloadText.textContent = `${Math.round(percent)}%`;
+    this.elements.downloadPhase.textContent = phase;
+  }
+
+  async flashFirmware() {
+    if (!this.connected || !this.bootloader || this.isFlashing) return;
+    this.isFlashing = true;
+    this.elements.flashBtn.disabled = true;
+    this.elements.downloadContainer.style.display = 'none';
+    this.elements.progressContainer.style.display = 'none';
+    this.elements.verificationBadge.style.display = 'none';
+    try {
+      // 1. Obtain firmware — bundled download, or the user-selected custom file
+      if (this.elements.sourceCustom && this.elements.sourceCustom.checked) {
+        if (!this.firmwareData || this.firmwareData.length === 0) {
+          throw new Error('Select a custom .bin/.hex file first.');
+        }
+        this.log(`Using custom firmware: ${this.formatSize(this.firmwareData.length)}`);
+        this.log(`SHA-256: ${this.formatChecksum(this.firmwareChecksum)}`);
+      } else {
+        await this.fetchFirmware();
+      }
+
+      // 2. Connect to bootloader
+      this.elements.progressContainer.style.display = 'block';
+      this.log('Connecting to bootloader...');
+      this.updateProgress(10, 'Connecting');
+      const synced = await this.waitForBootloader(8000);
+      if (!synced) throw new Error('No response from bootloader. Make sure device is in bootloader mode.');
+      this.log('Bootloader synced');
+      this.updateProgress(15, 'Getting info');
+      const info = await this.bootloader.get();
+      this.log(`Bootloader version: 0x${info.version.toString(16)}`);
+      this.log(`Commands: ${this.bootloader.formatCommands()}`);
+      if (!this.bootloader.supportsCommand(CMD.WRITE_MEMORY)) this.log('Bootloader did not report Write Memory support; trying anyway', 'warning');
+
+      // 3. Erase
+      this.updateProgress(20, 'Erasing');
+      this.log('Skipping backup before flash; UART bootloader rejects readback in this mode', 'warning');
+      await this.eraseFirmwareRange();
+      this.updateProgress(30, 'Erase complete');
+
+      // 4. Write
+      this.log('Writing firmware...');
+      const totalSize = this.firmwareData.length;
+      const chunkSize = 128;
+      const chunks = Math.ceil(totalSize / chunkSize);
+      let triedWriteUnprotect = false;
+      for (let i = 0; i < chunks; i++) {
+        const offset = i * chunkSize;
+        const size = Math.min(chunkSize, totalSize - offset);
+        const chunk = this.firmwareData.slice(offset, offset + size);
+        const address = this.firmwareBaseAddress + offset;
+        try { await this.bootloader.writeMemory(address, chunk); }
+        catch (err) {
+          const isWriteRejected = err.message.includes('Write Memory command rejected') || err.message.includes('Write address');
+          if (i !== 0 || triedWriteUnprotect || !isWriteRejected) throw err;
+          triedWriteUnprotect = true;
+          this.log('Write rejected; trying write unprotect...', 'warning');
+          try { await this.bootloader.writeUnprotect(); }
+          catch (unprotectErr) { throw new Error(`Write rejected at 0x${address.toString(16).toUpperCase()} and write unprotect failed: ${unprotectErr.message}.`); }
+          this.log('Waiting for bootloader after write unprotect...');
+          if (!await this.waitForBootloader(10000, false)) throw new Error('No response after write unprotect');
+          this.log('Bootloader synced after write unprotect');
+          await this.bootloader.get();
+          this.log(`Commands after unprotect: ${this.bootloader.formatCommands()}`);
+          await this.eraseFirmwareRange();
+          i = -1; continue;
+        }
+        const progress = 30 + (60 * (i + 1) / chunks);
+        this.updateProgress(progress, `Writing ${Math.round(progress)}%`);
+      }
+
+      // 5. Verify
+      if (this.bootloader.supportsCommand(CMD.READ_MEMORY)) await this.verifyFirmwareWrite(this.firmwareBaseAddress, this.firmwareData);
+      else this.log('Skipping verification; bootloader does not report Read Memory support', 'warning');
+
+      // 6. Launch
+      this.updateProgress(99, 'Starting app');
+      this.log(`Starting application at 0x${this.firmwareBaseAddress.toString(16).toUpperCase()}...`);
+      await this.bootloader.go(this.firmwareBaseAddress);
+      this.updateProgress(100, 'Complete');
+      this.showVerificationSuccess();
+      this.log('Flash complete!', 'success');
+      setTimeout(() => this.disconnect(), 2000);
+    } catch (err) {
+      this.log(`Flash failed: ${err.message}`, 'error');
+      this.showFlashError(err.message);
+    } finally {
+      this.isFlashing = false;
+      this.elements.flashBtn.disabled = false;
+    }
+  }
+
+  async saveBackup() {
+    if (!this.db || !this.backupData) return;
+    const backup = { timestamp: Date.now(), data: Array.from(this.backupData), checksum: Array.from(this.backupChecksum || []), baseAddress: this.backupBaseAddress };
+    return new Promise((resolve, reject) => {
+      const tx = this.db.transaction([_BACKUP_STORE], 'readwrite');
+      const store = tx.objectStore(_BACKUP_STORE);
+      store.clear();
+      const request = store.add(backup);
+      request.onsuccess = resolve;
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  async loadBackup() {
+    if (!this.db) return null;
+    return new Promise((resolve, reject) => {
+      const tx = this.db.transaction([_BACKUP_STORE], 'readonly');
+      const store = tx.objectStore(_BACKUP_STORE);
+      const request = store.getAll();
+      request.onsuccess = () => {
+        const backups = request.result;
+        if (backups.length > 0) resolve(backups.reduce((a, b) => a.timestamp > b.timestamp ? a : b));
+        else resolve(null);
+      };
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  async checkBackup() {
+    const backup = await this.loadBackup();
+    if (backup) {
+      this.backupData = new Uint8Array(backup.data);
+      this.backupBaseAddress = backup.baseAddress || _STM32_FLASH_BASE;
+      this.backupChecksum = backup.checksum ? new Uint8Array(backup.checksum) : null;
+      this.log(`Backup found from ${new Date(backup.timestamp).toLocaleString()}`);
+    }
+  }
+
+  updateProgress(percent, phase) {
+    this.elements.progressBar.style.width = `${percent}%`;
+    this.elements.progressText.textContent = `${Math.round(percent)}%`;
+    this.elements.progressPhase.textContent = phase;
+  }
+
+  log(message, type = 'info') {
+    const entry = document.createElement('div');
+    entry.className = `log-entry log-${type}`;
+    const time = new Date().toLocaleTimeString();
+    entry.textContent = `[${time}] ${message}`;
+    this.elements.logContainer.appendChild(entry);
+    this.elements.logContainer.scrollTop = this.elements.logContainer.scrollHeight;
+  }
+
+  updateDeviceStatus(status, type) {
+    this.elements.deviceStatus.textContent = status;
+    this.elements.deviceStatus.className = `fw-status-text status-${type}`;
+    this.elements.statusIcon.className = `fw-status-dot ${type}`;
+  }
+
+  updateDeviceInfo() {
+    this.elements.deviceInfo.innerHTML = '<span>Status: Connected</span>';
+  }
+
+  showVerificationSuccess() {
+    this.elements.verificationBadge.style.display = 'flex';
+    this.elements.verificationBadge.className = 'fw-badge badge-success';
+    this.elements.verificationBadge.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12l4 4L19 6"/></svg><span>Flash complete</span>`;
+  }
+
+  showFlashError(message) {
+    this.elements.verificationBadge.style.display = 'flex';
+    this.elements.verificationBadge.className = 'fw-badge badge-error';
+    this.elements.verificationBadge.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 6l12 12M18 6 6 18"/></svg><span>Failed: ${message}</span>`;
+  }
+
+  showUnsupportedBrowser() {
+    const panel = document.getElementById('fw-updater-panel');
+    if (panel) panel.innerHTML = '<p style="padding:16px;color:var(--text-secondary)">Web Serial API requires Chrome or Edge 89+.</p>';
+  }
+
+  updateUI() {
+    const canFlash = this.connected && !this.isFlashing;
+    this.elements.flashBtn.disabled = !canFlash;
+    this.elements.flashBtn.style.opacity = canFlash ? '1' : '0.5';
+  }
+
+  formatSize(bytes) {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  }
+
+  formatChecksum(hashArray) {
+    return Array.from(hashArray).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+  }
+}
+
+window.FirmwareUpdater = FirmwareUpdater;
+</script>
+<!-- Ground Unit (ESP32) firmware updater — esptool-js over Web Serial -->
+<script type="module">
+import { ESPLoader, Transport } from "./vendor/esptool-bundle.js";
+
+const FW_URL = "firmware/loko_ground_merged.bin"; // v1.9.0
+const FLASH_ADDRESS = 0x0; // merged image: bootloader + partition table + app
+
+const flashBtn = document.getElementById("groundFlashButton");
+const fwLog = document.getElementById("groundFwLog");
+const fwFile = document.getElementById("groundFwFile");
+const fwBundled = document.getElementById("groundFwBundled");
+const fwCustom = document.getElementById("groundFwCustom");
+const fwBadge = document.getElementById("groundFwBadge");
+const progressWrap = document.getElementById("groundFwProgressWrap");
+const progressBar = document.getElementById("groundFwBar");
+const progressPct = document.getElementById("groundFwPct");
+const progressPhase = document.getElementById("groundFwPhase");
+
+function syncGroundFwSource() {
+    fwFile.style.display = fwCustom.checked ? "block" : "none";
+    fwBadge.textContent = fwCustom.checked ? "custom .bin" : "v1.9.0 bundled";
+}
+[fwBundled, fwCustom].forEach((input) => input.addEventListener("change", syncGroundFwSource));
+
+function fwPrint(line) {
+    const div = document.createElement("div");
+    div.textContent = line;
+    div.style.color = "#cbd5e1";
+    fwLog.appendChild(div);
+    fwLog.scrollTop = fwLog.scrollHeight;
+}
+function setProgress(pct, phase) {
+    progressBar.style.width = pct + "%";
+    progressPct.textContent = pct + "%";
+    if (phase) progressPhase.textContent = phase;
+}
+
+// Terminal interface esptool-js writes to (clean / writeLine / write)
+const espTerminal = {
+    clean() { fwLog.innerHTML = ""; },
+    writeLine(data) { fwPrint(data); },
+    write(data) { fwPrint(data); },
+};
+
+async function loadFirmwareBinaryString() {
+    let buffer;
+    if (fwCustom.checked) {
+        if (!fwFile.files || !fwFile.files[0]) throw new Error("Choose a .bin file first.");
+        fwPrint("Reading " + fwFile.files[0].name + "...");
+        buffer = await fwFile.files[0].arrayBuffer();
+    } else {
+        fwPrint("Downloading bundled firmware v1.9.0...");
+        const resp = await fetch(FW_URL, { cache: "no-store" });
+        if (!resp.ok) throw new Error("Could not load bundled firmware (HTTP " + resp.status + ").");
+        buffer = await resp.arrayBuffer();
+    }
+    const bytes = new Uint8Array(buffer);
+    let binary = "";
+    const CHUNK = 0x8000;
+    for (let i = 0; i < bytes.length; i += CHUNK) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK));
+    }
+    return binary;
+}
+
+flashBtn.addEventListener("click", async () => {
+    if (!("serial" in navigator)) {
+        fwPrint("Web Serial is available in Chromium-based browsers only.");
+        return;
+    }
+    if (fwCustom.checked && (!fwFile.files || !fwFile.files[0])) {
+        fwPrint("Choose a .bin file first.");
+        return;
+    }
+    flashBtn.disabled = true;
+    fwLog.innerHTML = "";
+    progressWrap.style.display = "none";
+    setProgress(0, "Preparing");
+
+    let transport = null, loader = null;
+    try {
+        // requestPort() must run while the click's user activation is still
+        // valid (~5 s in Chrome), so open the picker before any slow await
+        // such as the firmware download.
+        fwPrint("Select the Ground Unit serial port in the browser dialog...");
+        const device = await navigator.serial.requestPort();
+
+        // Release the Ground Unit config connection so esptool can own the port
+        if (typeof groundDisconnectPort === "function") {
+            await groundDisconnectPort();
+        }
+
+        const fileData = await loadFirmwareBinaryString();
+        fwPrint("Firmware image: " + fileData.length + " bytes");
+
+        transport = new Transport(device, true);
+
+        loader = new ESPLoader({
+            // 230400 is the reliable rate for the Loko Ground's USB-serial
+            // adapter; 921600 produces serial corruption on this hardware.
+            transport,
+            baudrate: 230400,
+            romBaudrate: 115200,
+            terminal: espTerminal,
+        });
+
+        const chip = await loader.main();
+        fwPrint("Connected to " + chip);
+
+        progressWrap.style.display = "block";
+        await loader.writeFlash({
+            fileArray: [{ data: fileData, address: FLASH_ADDRESS }],
+            flashSize: "keep",
+            flashMode: "keep",
+            flashFreq: "keep",
+            eraseAll: false,
+            compress: true,
+            reportProgress: (fileIndex, written, total) => {
+                setProgress(Math.round((written / total) * 100), "Writing flash");
+            },
+        });
+
+        setProgress(100, "Done");
+        fwPrint("Flash complete. Resetting device...");
+        await loader.after("hard_reset");
+        fwPrint("Done — the Ground Unit is restarting with the new firmware.");
+    } catch (error) {
+        console.error("Ground firmware update error:", error);
+        fwPrint("Error: " + (error && error.message ? error.message : error));
+    } finally {
+        try { if (transport) await transport.disconnect(); } catch (e) { /* ignore */ }
+        flashBtn.disabled = false;
+    }
+});
+</script>
+</body>
+</html>
