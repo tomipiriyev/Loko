@@ -46,10 +46,20 @@ static void lora_log_response(uint32_t timeout_ms)
     }
 }
 
+// Hz -> MHz text for the module, exact: 868000000 -> "868", 868500000 -> "868.5".
+static void format_mhz(char *out, size_t size, uint32_t freq_hz)
+{
+    int n = snprintf(out, size, "%lu.%06lu", (unsigned long)(freq_hz / 1000000),
+                     (unsigned long)(freq_hz % 1000000));
+    while (out[n - 1] == '0') out[--n] = '\0';
+    if (out[n - 1] == '.') out[--n] = '\0';
+}
+
 void lora_set(uint32_t freq_hz, uint8_t sf)
 {
     // The module expects the frequency in MHz.
-    uint32_t freq_mhz = freq_hz / 1000000;
+    char freq_mhz[16];
+    format_mhz(freq_mhz, sizeof(freq_mhz), freq_hz);
 
     lora_write_str("AT+MODE=TEST\r\n");
     vTaskDelay(pdMS_TO_TICKS(1000));
@@ -57,8 +67,8 @@ void lora_set(uint32_t freq_hz, uint8_t sf)
 
     char cmd[96];
     snprintf(cmd, sizeof(cmd),
-             "AT+TEST=RFCFG,%lu,SF%u,125,12,15,14,ON,OFF,OFF\r\n",
-             (unsigned long)freq_mhz, (unsigned)sf);
+             "AT+TEST=RFCFG,%s,SF%u,125,12,15,14,ON,OFF,OFF\r\n",
+             freq_mhz, (unsigned)sf);
     lora_write_str(cmd);
     vTaskDelay(pdMS_TO_TICKS(1000));
     lora_log_response(100);
