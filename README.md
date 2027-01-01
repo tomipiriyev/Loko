@@ -153,7 +153,7 @@ Loko/
 │   │   └── loko_v2.2.6.hex    ready-to-flash image
 │   ├── LokoGround Firmware/   Loko Ground firmware (C, ESP-IDF)
 │   │   ├── esp-idf/           full source (esp-idf/README.md)
-│   │   └── loko_ground_v1.9.0.bin  ready-to-flash image (address 0x0)
+│   │   └── loko_ground_v1.9.1.bin  ready-to-flash image (address 0x0)
 │   ├── LocoConfigApp/         Loko Configuration Tool (HTML/JS, runs offline)
 │   └── LokoMobileApp/         Loko app source (.NET MAUI, iOS and Android)
 ├── Electronics/
@@ -188,7 +188,7 @@ The [user manual](https://www.nolilab.com/LOKO_User_Manual.pdf) covers each step
 **Loko Ground by hand** (hold IO0 and tap EN to enter download mode):
 
 ```bash
-esptool.py --chip esp32 -p PORT write_flash 0x0 loko_ground_v1.9.0.bin
+esptool.py --chip esp32 -p PORT write_flash 0x0 loko_ground_v1.9.1.bin
 ```
 
 Flashing Loko Ground this way resets its settings. Set the frequency and spreading factor again on the serial console (115200 baud), for example `set gfreq 868000000`, `set gsf 12`, then `exit`.
