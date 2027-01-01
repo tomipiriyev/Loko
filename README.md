@@ -2,7 +2,7 @@
 
 **An ultra-compact, open-source LoRa GPS tracker that works with no cell service, no SIM card and no subscription.**
 
-![Loko GPS tracker](https://user-images.githubusercontent.com/8874891/140436492-892d1346-5575-4794-8390-41822e2444b5.jpg)
+![Loko Ground receiver, the Loko app and the Loko Air tracker](images/loko-system.jpg)
 
 Loko is a 14 g GPS tracker that sends its position over LoRa radio straight to a receiver you own. It is built for things that go where phones don't work: dogs, drones, high-altitude balloons, livestock, farm machinery, boats, hikers and valuable equipment.
 
