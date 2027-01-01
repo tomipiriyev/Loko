@@ -1,12 +1,8 @@
-
-Loko ground unit use ESP32 module ,  its firmware written on micropython .  
-
-first need to upload micropython package to ESP32 module by using Thonny IDE and the easily upload firmware and run 
+Loko ground unit uses an ESP32 module. Its firmware is written in C (ESP-IDF), version 1.9.0.
 
 Files:
-  main_1.1.py              MicroPython firmware (described above)
-  esp-idf/                 newer firmware written in C (ESP-IDF), version 1.9.0, see esp-idf/README.md
-  loko_ground_v1.9.0.bin   the C firmware ready to flash to the ESP32 at address 0x0
+  esp-idf/                 source code, see esp-idf/README.md
+  loko_ground_v1.9.0.bin   ready to flash to the ESP32 at address 0x0
 
 Flash the ready file (hold IO0 and tap EN to enter download mode):
   esptool.py --chip esp32 -p PORT write_flash 0x0 loko_ground_v1.9.0.bin
