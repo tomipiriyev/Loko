@@ -30,7 +30,7 @@ Then open http://localhost:8000/
 | `vendor/leaflet-*`, `vendor/maplibre-gl-*` | Map libraries for the GNSS trace view |
 | `firmware/loko_v2.2.1.hex` | Loko Air firmware v2.2.1 (current release) |
 | `firmware/loko_v2.2.6-experimental.hex` | Loko Air firmware v2.2.6, experimental (On-Demand mode) |
-| `firmware/loko_ground_merged.bin` | Loko Ground firmware v1.9.0 (merged ESP32 image) |
+| `firmware/loko_ground_merged.bin` | Loko Ground firmware v1.9.1 (merged ESP32 image) |
 
 Map tiles are loaded from OpenStreetMap, OpenTopoMap and Mapterhorn, so the
 map view needs an internet connection.
