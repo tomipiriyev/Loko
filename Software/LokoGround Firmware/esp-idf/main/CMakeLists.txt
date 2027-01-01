@@ -1,0 +1,22 @@
+idf_component_register(
+    SRCS
+        "main.c"
+        "settings.c"
+        "log_manager.c"
+        "log_download.c"
+        "battery.c"
+        "lora.c"
+        "packet.c"
+        "ble_nus.c"
+        "console.c"
+    INCLUDE_DIRS "."
+    REQUIRES
+        driver
+        esp_adc
+        nvs_flash
+        esp_partition
+        bt
+        mbedtls
+        esp_timer
+        vfs
+)

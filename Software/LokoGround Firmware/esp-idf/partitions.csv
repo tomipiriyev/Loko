@@ -1,0 +1,6 @@
+# Name,     Type, SubType, Offset,  Size,    Flags
+# Larger factory app slot because NimBLE + mbedTLS are sizable.
+nvs,        data, nvs,     ,        0x6000,
+phy_init,   data, phy,     ,        0x1000,
+factory,    app,  factory, ,        0x1C0000,
+log,        data, 0x40,    ,        0x230000,

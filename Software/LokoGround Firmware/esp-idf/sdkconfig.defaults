@@ -1,0 +1,20 @@
+# Build defaults for the Loko ground station. Run `idf.py set-target esp32` first.
+
+# --- Flash size: most ESP32 WROOM modules ship 4MB ---
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+
+# --- Custom partition table (NVS for settings, raw partition for the log) ---
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+
+# --- Bluetooth: NimBLE host (Nordic UART Service peripheral) ---
+CONFIG_BT_ENABLED=y
+CONFIG_BT_NIMBLE_ENABLED=y
+CONFIG_BT_NIMBLE_ROLE_CENTRAL=n
+CONFIG_BT_NIMBLE_ROLE_OBSERVER=n
+
+# --- Give app_main a comfortable stack; the main loop does parsing/formatting ---
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+
+# --- Console on the default UART so the command REPL works over USB serial ---
+CONFIG_ESP_CONSOLE_UART_DEFAULT=y
